@@ -13,6 +13,7 @@ import { useCart } from "./context/useCart";
 import Registro from "./components/Registro";
 import ProtectedRoute from "./routes/ProtectedRoute";
 import Perfil from "./components/Perfil";
+import MisPedidos from "./components/MisPedidos";
 import AdminPanel from "./components/AdminPanel";
 import { useAuth } from "./context/AuthContext.js";
 
@@ -88,7 +89,6 @@ function App() {
     const [productos, setProductos] = useState([]);
     const [cargando, setCargando] = useState(true);
     const [error, setError] = useState(null);
-    
 
     useEffect(() => {
         fetch(`${API_URL}/api/productos`)
@@ -112,8 +112,6 @@ function App() {
     useEffect(() => {
         window.scrollTo(0, 0);
     }, [location.pathname]);
-
-    
 
     function agregarProductoAlCatalogo(producto) {
         const productoNormalizado = {
@@ -166,7 +164,6 @@ function App() {
                 actuales.filter((producto) => String(producto._id ?? producto.id) !== idEliminado)
             );
             eliminarDelCarrito(idEliminado);
-            
 
             if (redirigir) {
                 navigate("/admin", {
@@ -182,7 +179,6 @@ function App() {
         }
     }
 
-    
     const estadoProductos = cargando ? (
         <section className="catalogo">
             <p className="mensaje-carga">Cargando productos...</p>
@@ -265,17 +261,20 @@ function App() {
                             </ProtectedRoute>
                         }
                     />
-                    <Route
-                        path="/carrito"
-                        element={
-                            <Carrito/>
-                        }
-                    />
+                    <Route path="/carrito" element={<Carrito />} />
                     <Route
                         path="/perfil"
                         element={
                             <ProtectedRoute>
                                 <Perfil />
+                            </ProtectedRoute>
+                        }
+                    />
+                    <Route
+                        path="/mis-pedidos"
+                        element={
+                            <ProtectedRoute soloCliente>
+                                <MisPedidos />
                             </ProtectedRoute>
                         }
                     />
