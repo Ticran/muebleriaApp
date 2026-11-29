@@ -1,17 +1,70 @@
+import { useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useCart } from "../context/useCart";
+import { useAuth } from "../context/AuthContext.js";
+
 function Carrito() {
-    const { carrito, eliminarDelCarrito, comprarProducto } = useCart();
+    const { carrito, eliminarDelCarrito, comprarProducto, comprando } = useCart();
+    const { usuario } = useAuth();
+    const navigate = useNavigate();
+    const location = useLocation();
+    const [mensaje, setMensaje] = useState(null);
+
     // Calculamos el total de la compra
     const total = carrito.reduce(
         (acumulado, producto) => acumulado + producto.precio * producto.cantidad,
         0
     );
 
+    async function manejarCompra(producto) {
+        setMensaje(null);
+
+        if (!usuario) {
+            setMensaje({
+                tipo: "error",
+                texto: "Iniciá sesión para finalizar la compra."
+            });
+            navigate("/login", { state: { from: location } });
+            return;
+        }
+
+        try {
+            const pedido = await comprarProducto(producto);
+            setMensaje({
+                tipo: "exito",
+                texto: `Pedido ${pedido._id} registrado correctamente.`
+            });
+        } catch (err) {
+            setMensaje({
+                tipo: "error",
+                texto: err.message || "No se pudo registrar el pedido."
+            });
+        }
+    }
+
+    const mensajeVisible = mensaje ? (
+        <p
+            className={`mensaje-${mensaje.tipo}`}
+            role={mensaje.tipo === "error" ? "alert" : "status"}
+        >
+            {mensaje.texto}
+        </p>
+    ) : null;
+
+    const indicadorCarga = comprando ? (
+        <p className="mensaje-carga" role="status">
+            Procesando compra...
+        </p>
+    ) : null;
+
     // Si el carrito está vacío
     if (carrito.length === 0) {
         return (
             <section className="carrito-pagina">
                 <h1>Mi carrito</h1>
+
+                {mensajeVisible}
+                {indicadorCarga}
 
                 <div className="carrito-vacio">
                     <p>Tu carrito está vacío.</p>
@@ -24,6 +77,9 @@ function Carrito() {
     return (
         <section className="carrito-pagina">
             <h1>Mi carrito</h1>
+
+            {mensajeVisible}
+            {indicadorCarga}
 
             <div className="carrito-contenido">
                 <div className="carrito-productos">
@@ -48,14 +104,18 @@ function Carrito() {
                                 <div className="carrito-acciones">
                                     <button
                                         className="btn-comprar"
-                                        onClick={() => comprarProducto(producto)}
+                                        onClick={() => manejarCompra(producto)}
+                                        disabled={comprando}
                                     >
                                         Comprar
                                     </button>
 
                                     <button
                                         className="btn-eliminar"
-                                        onClick={() => eliminarDelCarrito(producto._id ?? producto.id)}
+                                        onClick={() =>
+                                            eliminarDelCarrito(producto._id ?? producto.id)
+                                        }
+                                        disabled={comprando}
                                     >
                                         Eliminar del carrito
                                     </button>
@@ -75,7 +135,11 @@ function Carrito() {
 
                     <p className="carrito-total">Total: ${total.toLocaleString("es-AR")}</p>
 
-                    <button className="btn-comprar-todo" onClick={() => comprarProducto(null)}>
+                    <button
+                        className="btn-comprar-todo"
+                        onClick={() => manejarCompra(null)}
+                        disabled={comprando}
+                    >
                         Comprar todo
                     </button>
                 </aside>

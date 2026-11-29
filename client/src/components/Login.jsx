@@ -31,7 +31,13 @@ function Login() {
 
         try {
             await iniciarSesion(formulario.email.trim(), formulario.password);
-            navigate("/", { replace: true });
+
+            const origen = location.state?.from;
+            const destino = origen
+                ? `${origen.pathname}${origen.search ?? ""}${origen.hash ?? ""}`
+                : "/";
+
+            navigate(destino, { replace: true });
         } catch (err) {
             setError(err instanceof Error ? err.message : "No se pudo iniciar sesión.");
         } finally {
