@@ -135,7 +135,9 @@ p {
     border: none;
     border-radius: 999px;
     cursor: pointer;
-    transition: background 0.2s ease, transform 0.2s ease;
+    transition:
+        background 0.2s ease,
+        transform 0.2s ease;
 }
 
 .btn:hover,
@@ -266,7 +268,9 @@ p {
     border: 0;
     border-bottom: 2px solid transparent;
     cursor: pointer;
-    transition: color 0.2s ease, border-color 0.2s ease;
+    transition:
+        color 0.2s ease,
+        border-color 0.2s ease;
 }
 
 .menu .btn-cerrar-sesion:hover,
@@ -300,7 +304,9 @@ p {
     height: 2px;
     background: var(--tinta);
     border-radius: 2px;
-    transition: transform 0.2s ease, opacity 0.2s ease;
+    transition:
+        transform 0.2s ease,
+        opacity 0.2s ease;
 }
 
 .btn-menu[aria-expanded="true"] .barra:nth-child(1) {
@@ -330,7 +336,9 @@ p {
     border: 1px solid var(--borde);
     border-radius: 999px;
     background: var(--papel);
-    transition: color 0.2s ease, border-color 0.2s ease;
+    transition:
+        color 0.2s ease,
+        border-color 0.2s ease;
 }
 
 .carrito a:hover,
@@ -568,7 +576,9 @@ p {
     font-family: "Inter", sans-serif;
     font-size: 16px; /* Evita el zoom automático de iOS al enfocar */
     outline: none;
-    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
 }
 
 .buscador input::placeholder {
@@ -645,7 +655,9 @@ p {
     border-radius: var(--radio);
     overflow: hidden;
     box-shadow: var(--sombra);
-    transition: transform 0.25s ease, box-shadow 0.25s ease;
+    transition:
+        transform 0.25s ease,
+        box-shadow 0.25s ease;
 }
 
 .product-card:hover {
@@ -702,7 +714,9 @@ p {
     border: none;
     border-radius: 999px;
     cursor: pointer;
-    transition: background 0.2s ease, transform 0.2s ease;
+    transition:
+        background 0.2s ease,
+        transform 0.2s ease;
 }
 
 .product-card button:hover {
@@ -805,7 +819,9 @@ p {
     font-size: 0.95rem;
     font-weight: 500;
     cursor: pointer;
-    transition: background 0.2s ease, transform 0.2s ease;
+    transition:
+        background 0.2s ease,
+        transform 0.2s ease;
 }
 
 .detalle-botones .btn-comprar,
@@ -932,7 +948,9 @@ p {
     background: var(--crema);
     color: var(--tinta);
     font-size: 16px; /* Evita el zoom automático de iOS al enfocar */
-    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
 }
 
 .campo input:focus,
@@ -1124,7 +1142,9 @@ p {
     font-size: 0.85rem;
     font-weight: 500;
     cursor: pointer;
-    transition: background 0.2s ease, color 0.2s ease;
+    transition:
+        background 0.2s ease,
+        color 0.2s ease;
 }
 
 .btn-eliminar:hover {
@@ -1171,7 +1191,9 @@ p {
     font-size: 1rem;
     font-weight: 600;
     cursor: pointer;
-    transition: background 0.2s ease, transform 0.2s ease;
+    transition:
+        background 0.2s ease,
+        transform 0.2s ease;
 }
 
 .btn-comprar-todo:hover {
@@ -1336,7 +1358,9 @@ p {
     border: 0;
     border-radius: 10px;
     cursor: pointer;
-    transition: color 0.2s ease, background 0.2s ease;
+    transition:
+        color 0.2s ease,
+        background 0.2s ease;
 }
 
 .login-toggle:hover,
@@ -1465,7 +1489,6 @@ body:has(.login) .footer {
     }
 
     .login-panel-texto {
-        max-width: 40ch;
         color: var(--lino);
         font-size: 0.95rem;
     }
@@ -1555,7 +1578,9 @@ body:has(.login) .footer {
     font-weight: 600;
     white-space: nowrap;
     box-shadow: 0 6px 16px rgba(160, 82, 45, 0.25);
-    transition: background 0.2s ease, transform 0.2s ease;
+    transition:
+        background 0.2s ease,
+        transform 0.2s ease;
 }
 
 .admin-btn-nuevo:hover {
@@ -1583,7 +1608,10 @@ body:has(.login) .footer {
     font-size: 0.85rem;
     font-weight: 500;
     cursor: pointer;
-    transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    transition:
+        background 0.2s ease,
+        color 0.2s ease,
+        border-color 0.2s ease;
 }
 
 .admin-pill:hover {
@@ -1830,7 +1858,10 @@ body:has(.login) .footer {
     font-size: 0.82rem;
     font-weight: 600;
     cursor: pointer;
-    transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    transition:
+        background 0.2s ease,
+        border-color 0.2s ease,
+        color 0.2s ease;
 }
 
 .admin-btn-ver {
@@ -2055,4 +2086,9 @@ body:has(.login) .footer {
     .admin-btn-accion {
         flex: 0 0 auto;
     }
+}
+
+/* --- Mis pedidos --- */
+.mis-pedidos-vacio {
+    margin-bottom: 1.5rem;
 }
