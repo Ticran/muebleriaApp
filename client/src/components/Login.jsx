@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext.js";
 
 function Login() {
@@ -151,6 +151,10 @@ function Login() {
                             {enviando ? "Iniciando sesión..." : "Iniciar sesión"}
                         </button>
                     </form>
+
+                    <p className="login-enlace">
+                        ¿No tenés una cuenta? <Link to="/registro">Crear una cuenta</Link>
+                    </p>
                 </div>
             </div>
 
