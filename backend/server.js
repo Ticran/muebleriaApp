@@ -17,6 +17,7 @@ const logger = require("./middlewares/logger.js");
 const productRoutes = require("./routes/productRoutes");
 const categoriasRoutes = require("./routes/categorias");
 const usuariosRoutes = require("./routes/usuarios");
+const pedidosRoutes = require("./routes/pedidos");
 app.use(logger);
 
 // Ruta de prueba inicial
@@ -28,6 +29,7 @@ app.get("/", (req, res) => {
 app.use("/api/productos", productRoutes);
 app.use("/api/categorias", categoriasRoutes);
 app.use("/api/usuarios", usuariosRoutes);
+app.use("/api/pedidos", pedidosRoutes);
 
 // Manejador de rutas no encontradas (404)
 app.use((req, res, next) => {
