@@ -1,7 +1,7 @@
-# Mueblería Hermanos Jota
+# Mueblería Hermanos Jota — E-commerce Full Stack (MERN)
 
-Curso de Desarrollo Web Fullstack | ITBA  
-Entrega Final (Sprints 7 y 8) · Grupo 11 · Turno Mañana
+Plataforma web de comercio electrónico con catálogo en tiempo real, autenticación JWT, control de roles, carrito de compras y gestión de pedidos en producción.  
+*Proyecto Integrador · Formación Full Stack Developer — ITBA (Grupo 11)*
 
 ---
 
