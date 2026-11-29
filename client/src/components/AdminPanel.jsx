@@ -115,9 +115,14 @@ function AdminPanel({ productos = [], cargando = false, error = null, onEliminar
                         <h1>Productos</h1>
                     </div>
 
-                    <Link to="/admin/crear-producto" className="admin-btn-nuevo">
-                        + Nuevo producto
-                    </Link>
+                    <div className="admin-hero-acciones">
+                        <Link to="/admin/pedidos" className="admin-btn-nuevo">
+                            Pedidos
+                        </Link>
+                        <Link to="/admin/crear-producto" className="admin-btn-nuevo">
+                            + Nuevo producto
+                        </Link>
+                    </div>
                 </div>
 
                 <div className="admin-hero-filtros" role="group" aria-label="Filtrar por estado">

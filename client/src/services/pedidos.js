@@ -39,3 +39,15 @@ export async function crearPedido(token, pedido) {
 export async function obtenerMisPedidos(token) {
     return pedir("/api/pedidos/mis-pedidos", token);
 }
+
+export async function obtenerTodosLosPedidos(token) {
+    return pedir("/api/pedidos", token);
+}
+
+export async function actualizarEstadoPedido(token, id, estado) {
+    return pedir(`/api/pedidos/${encodeURIComponent(id)}/estado`, token, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ estado })
+    });
+}

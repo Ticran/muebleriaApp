@@ -4,7 +4,6 @@ import { useAuth } from "../context/AuthContext.js";
 import { useCart } from "../context/useCart";
 
 function Navbar() {
-    
     // Estado del menú mobile (hamburguesa)
     const { cantidadCarrito } = useCart();
     const [menuAbierto, setMenuAbierto] = useState(false);
@@ -80,11 +79,18 @@ function Navbar() {
                         {usuario && (
                             <>
                                 {esAdmin && (
-                                    <li>
-                                        <Link to="/admin" onClick={cerrarMenu}>
-                                            Panel
-                                        </Link>
-                                    </li>
+                                    <>
+                                        <li>
+                                            <Link to="/admin" onClick={cerrarMenu}>
+                                                Panel
+                                            </Link>
+                                        </li>
+                                        <li>
+                                            <Link to="/admin/pedidos" onClick={cerrarMenu}>
+                                                Pedidos
+                                            </Link>
+                                        </li>
+                                    </>
                                 )}
 
                                 <li>

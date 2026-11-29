@@ -6,12 +6,40 @@ const router = express.Router();
 
 const Product = require("../models/Product");
 const Pedido = require("../models/Pedido");
-const { verificarToken } = require("../middleware/auth");
+const { verificarToken, soloAdmin } = require("../middleware/auth");
 
 function errorDeValidacion(mensaje) {
     const error = new Error(mensaje);
     error.status = 400;
     return error;
+}
+
+function errorConEstado(mensaje, status) {
+    const error = new Error(mensaje);
+    error.status = status;
+    return error;
+}
+
+// Los estados terminales no tienen transiciones salientes.
+const TRANSICIONES_PERMITIDAS = {
+    pendiente: ["confirmado", "cancelado"],
+    confirmado: ["entregado", "cancelado"],
+    entregado: [],
+    cancelado: []
+};
+
+function validarIdPedido(id) {
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+        throw errorDeValidacion(`ID de pedido inválido: ${String(id)}.`);
+    }
+    return String(id);
+}
+
+function validarEstado(estado) {
+    if (!Object.keys(TRANSICIONES_PERMITIDAS).includes(estado)) {
+        throw errorDeValidacion(`Estado inválido: ${String(estado)}.`);
+    }
+    return estado;
 }
 
 // Acepta [{ producto: "<id>", cantidad: n }]. Los ids repetidos se suman
@@ -176,6 +204,80 @@ async function crearPedidoSinTransaccion(items, idUsuario) {
     });
 }
 
+// Cambia el estado de un pedido. Las actualizaciones son condicionales al
+// estado leído, para que una modificación simultánea no se sobrescriba.
+async function cambiarEstadoPedido(id, nuevoEstado) {
+    if (!(await usarTransacciones())) {
+        throw errorConEstado(
+            "La operación requiere transacciones y el servidor no las soporta.",
+            500
+        );
+    }
+
+    const session = await mongoose.startSession();
+
+    try {
+        let pedidoActualizado;
+
+        await session.withTransaction(async () => {
+            const pedido = await Pedido.findById(id).session(session);
+            if (!pedido) {
+                throw errorConEstado("Pedido no encontrado.", 404);
+            }
+
+            if (!TRANSICIONES_PERMITIDAS[pedido.estado].includes(nuevoEstado)) {
+                throw errorConEstado(
+                    `No se puede cambiar el estado de "${pedido.estado}" a "${nuevoEstado}".`,
+                    409
+                );
+            }
+
+            pedidoActualizado = await Pedido.findOneAndUpdate(
+                { _id: id, estado: pedido.estado },
+                { $set: { estado: nuevoEstado } },
+                { session, returnDocument: "after", runValidators: true }
+            );
+
+            if (!pedidoActualizado) {
+                throw errorConEstado(
+                    "El pedido fue modificado por otra operación. Reintentá.",
+                    409
+                );
+            }
+
+            // Solo la cancelación devuelve stock. Se verifica cada producto
+            // antes de confirmar; si falla uno, la transacción revierte todo.
+            if (nuevoEstado === "cancelado") {
+                for (const item of pedido.productos) {
+                    const resultado = await Product.updateOne(
+                        { _id: item.producto },
+                        { $inc: { stock: item.cantidad } },
+                        { session }
+                    );
+
+                    if (resultado.matchedCount !== 1) {
+                        throw errorConEstado(
+                            `No se puede cancelar: el producto "${item.nombre}" ya no existe.`,
+                            404
+                        );
+                    }
+                }
+            }
+        });
+
+        return pedidoActualizado;
+    } finally {
+        await session.endSession();
+    }
+}
+
+// GET /api/pedidos (solo administradores)
+router.get("/", verificarToken, soloAdmin, async (req, res) => {
+    const pedidos = await Pedido.find().populate("usuario", "nombre email").sort({ createdAt: -1 });
+
+    res.json(pedidos);
+});
+
 // POST /api/pedidos
 router.post("/", verificarToken, async (req, res) => {
     const items = normalizarProductos(req.body?.productos);
@@ -190,6 +292,15 @@ router.post("/", verificarToken, async (req, res) => {
 router.get("/mis-pedidos", verificarToken, async (req, res) => {
     const pedidos = await Pedido.find({ usuario: req.usuario.id }).sort({ createdAt: -1 });
     res.json(pedidos);
+});
+
+// PATCH /api/pedidos/:id/estado (solo administradores)
+router.patch("/:id/estado", verificarToken, soloAdmin, async (req, res) => {
+    const id = validarIdPedido(req.params.id);
+    const estado = validarEstado(req.body?.estado);
+    const pedido = await cambiarEstadoPedido(id, estado);
+
+    res.json(pedido);
 });
 
 module.exports = router;
