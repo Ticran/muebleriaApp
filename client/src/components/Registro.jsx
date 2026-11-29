@@ -153,7 +153,7 @@ function Registro() {
                             {enviando ? "Registrando..." : "Crear cuenta"}
                         </button>
 
-                        <p>
+                        <p className="login-enlace">
                             ¿Ya tenés una cuenta? <Link to="/login">Iniciá sesión</Link>
                         </p>
                     </form>

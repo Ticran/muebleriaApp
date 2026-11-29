@@ -84,8 +84,8 @@ function ContactForm() {
                     </button>
 
                     {enviado && (
-                        <p style={{ marginTop: "1rem", color: "#2e7d32", fontWeight: 600 }}>
-                            ✅ ¡Gracias! Tu mensaje fue enviado con éxito.
+                        <p className="mensaje-exito contacto-confirmacion" role="status">
+                            ¡Gracias! Tu mensaje fue enviado con éxito.
                         </p>
                     )}
                 </form>

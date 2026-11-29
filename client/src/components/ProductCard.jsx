@@ -11,20 +11,30 @@ function ProductCard({ producto }) {
             : `/${rutaImagen}`;
 
     return (
-        <div className="product-card">
+        <article className="product-card">
             {/* Imagen del producto */}
-            <img src={srcImagen} alt={producto.nombre} />
+            <div className="product-card-imagen">
+                <img src={srcImagen} alt={producto.nombre} loading="lazy" />
+            </div>
 
             {/* Nombre y precio del producto */}
-            <h3>{producto.nombre}</h3>
+            <div className="product-card-cuerpo">
+                {producto.categoria?.nombre && (
+                    <p className="product-card-categoria">{producto.categoria.nombre}</p>
+                )}
 
-            <p className="precio">${producto.precio.toLocaleString("es-AR")}</p>
+                <h3>{producto.nombre}</h3>
+
+                <p className="precio">${producto.precio.toLocaleString("es-AR")}</p>
+            </div>
 
             {/* Acciones disponibles para cada producto */}
             <div className="acciones-card">
-                <button onClick={() => navigate(`/productos/${producto._id}`)}>Ver Detalle</button>
+                <button type="button" onClick={() => navigate(`/productos/${producto._id}`)}>
+                    Ver Detalle
+                </button>
             </div>
-        </div>
+        </article>
     );
 }
 
