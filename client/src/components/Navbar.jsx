@@ -1,34 +1,94 @@
-import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext.js";
 import { useCart } from "../context/useCart";
 
 function Navbar() {
-    // Estado del menú mobile (hamburguesa)
+    // Estado del menú mobile (hamburguesa) y del desplegable "Mi cuenta"
     const { cantidadCarrito } = useCart();
     const [menuAbierto, setMenuAbierto] = useState(false);
+    const [cuentaAbierta, setCuentaAbierta] = useState(false);
     const { usuario, cerrarSesion } = useAuth();
     const navigate = useNavigate();
+    const headerRef = useRef(null);
+    const cuentaRef = useRef(null);
 
     const esAdmin = usuario?.rol === "admin";
+
+    // El historial del navegador también cierra los desplegables.
+    useEffect(() => {
+        function handlePopState() {
+            setMenuAbierto(false);
+            setCuentaAbierta(false);
+        }
+
+        window.addEventListener("popstate", handlePopState);
+
+        return () => {
+            window.removeEventListener("popstate", handlePopState);
+        };
+    }, []);
+
+    // Cierre con Escape o al tocar fuera (menú móvil y menú de cuenta).
+    useEffect(() => {
+        if (!menuAbierto && !cuentaAbierta) {
+            return undefined;
+        }
+
+        function handleKeyDown(evento) {
+            if (evento.key === "Escape") {
+                setMenuAbierto(false);
+                setCuentaAbierta(false);
+            }
+        }
+
+        function handlePointerDown(evento) {
+            if (cuentaAbierta && cuentaRef.current && !cuentaRef.current.contains(evento.target)) {
+                setCuentaAbierta(false);
+            }
+
+            if (menuAbierto && headerRef.current && !headerRef.current.contains(evento.target)) {
+                setMenuAbierto(false);
+            }
+        }
+
+        document.addEventListener("keydown", handleKeyDown);
+        document.addEventListener("pointerdown", handlePointerDown);
+
+        return () => {
+            document.removeEventListener("keydown", handleKeyDown);
+            document.removeEventListener("pointerdown", handlePointerDown);
+        };
+    }, [menuAbierto, cuentaAbierta]);
 
     function handleCerrarSesion() {
         cerrarSesion();
         setMenuAbierto(false);
+        setCuentaAbierta(false);
         navigate("/login", { replace: true });
     }
 
-    function cerrarMenu() {
+    function cerrarMenus() {
         setMenuAbierto(false);
+        setCuentaAbierta(false);
     }
 
+    const claseEnlace = ({ isActive }) => (isActive ? "activo" : undefined);
+
+    const iconoCuenta = (
+        <svg className="cuenta-icono" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+            <circle cx="10" cy="7" r="3.2" />
+            <path d="M4 17c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5" />
+        </svg>
+    );
+
     return (
-        <header className="header">
+        <header className="header" ref={headerRef}>
             <div className="contenedor">
                 <div className="marca">
-                    <Link to={esAdmin ? "/admin" : "/"} className="logo" onClick={cerrarMenu}>
+                    <NavLink to={esAdmin ? "/admin" : "/"} className="logo" onClick={cerrarMenus}>
                         <img src="/imagenes/logo.svg" alt="Logo Hermanos Jota" />
-                    </Link>
+                    </NavLink>
 
                     <div className="nombre-marca">
                         <h2>Hermanos Jota</h2>
@@ -39,75 +99,101 @@ function Navbar() {
                 <nav className={`menu${menuAbierto ? " menu-abierto" : ""}`} id="menu-principal">
                     <ul>
                         <li>
-                            <Link to="/" onClick={cerrarMenu}>
+                            <NavLink to="/" end className={claseEnlace} onClick={cerrarMenus}>
                                 Inicio
-                            </Link>
+                            </NavLink>
                         </li>
+
+                        {esAdmin && (
+                            <>
+                                <li>
+                                    <NavLink
+                                        to="/admin"
+                                        className={claseEnlace}
+                                        onClick={cerrarMenus}
+                                    >
+                                        Panel
+                                    </NavLink>
+                                </li>
+                                <li>
+                                    <NavLink
+                                        to="/admin/pedidos"
+                                        className={claseEnlace}
+                                        onClick={cerrarMenus}
+                                    >
+                                        Pedidos
+                                    </NavLink>
+                                </li>
+                            </>
+                        )}
 
                         {!esAdmin && (
                             <>
                                 <li>
-                                    <Link to="/productos" onClick={cerrarMenu}>
+                                    <NavLink
+                                        to="/productos"
+                                        className={claseEnlace}
+                                        onClick={cerrarMenus}
+                                    >
                                         Catálogo
-                                    </Link>
+                                    </NavLink>
                                 </li>
 
                                 <li>
-                                    <Link to="/contacto" onClick={cerrarMenu}>
+                                    <NavLink
+                                        to="/contacto"
+                                        className={claseEnlace}
+                                        onClick={cerrarMenus}
+                                    >
                                         Contacto
-                                    </Link>
+                                    </NavLink>
                                 </li>
                             </>
                         )}
 
-                        {!usuario && (
-                            <>
-                                <li>
-                                    <Link to="/login" onClick={cerrarMenu}>
-                                        Acceder
-                                    </Link>
-                                </li>
+                        {/* Único acceso a la cuenta: va directo a login si no hay sesión */}
+                        <li className="cuenta" ref={cuentaRef}>
+                            {!usuario ? (
+                                <NavLink
+                                    to="/login"
+                                    className="cuenta-toggle cuenta-toggle-enlace"
+                                    aria-label="Mi cuenta: iniciar sesión"
+                                    onClick={cerrarMenus}
+                                >
+                                    {iconoCuenta}
+                                    <span>Mi cuenta</span>
+                                </NavLink>
+                            ) : (
+                                <button
+                                    type="button"
+                                    className="cuenta-toggle"
+                                    aria-label={
+                                        cuentaAbierta
+                                            ? "Cerrar menú de mi cuenta"
+                                            : "Abrir menú de mi cuenta"
+                                    }
+                                    aria-expanded={cuentaAbierta}
+                                    aria-controls="menu-cuenta"
+                                    onClick={() => setCuentaAbierta((abierto) => !abierto)}
+                                >
+                                    {iconoCuenta}
+                                    <span>Mi cuenta</span>
+                                    <span className="cuenta-flecha" aria-hidden="true"></span>
+                                </button>
+                            )}
 
-                                <li>
-                                    <Link to="/registro" onClick={cerrarMenu}>
-                                        Registrarse
-                                    </Link>
-                                </li>
-                            </>
-                        )}
-
-                        {usuario && (
-                            <>
-                                {esAdmin && (
-                                    <>
-                                        <li>
-                                            <Link to="/admin" onClick={cerrarMenu}>
-                                                Panel
-                                            </Link>
-                                        </li>
-                                        <li>
-                                            <Link to="/admin/pedidos" onClick={cerrarMenu}>
-                                                Pedidos
-                                            </Link>
-                                        </li>
-                                    </>
-                                )}
-
-                                <li>
-                                    <Link to="/perfil" onClick={cerrarMenu}>
+                            {cuentaAbierta && usuario && (
+                                <div className="cuenta-panel" id="menu-cuenta">
+                                    <NavLink to="/perfil" onClick={cerrarMenus}>
                                         Mi perfil
-                                    </Link>
-                                </li>
+                                    </NavLink>
 
-                                {!esAdmin && (
-                                    <li>
-                                        <Link to="/mis-pedidos" onClick={cerrarMenu}>
+                                    {!esAdmin && (
+                                        <NavLink to="/mis-pedidos" onClick={cerrarMenus}>
                                             Mis pedidos
-                                        </Link>
-                                    </li>
-                                )}
+                                        </NavLink>
+                                    )}
 
-                                <li>
                                     <button
                                         type="button"
                                         className="btn-cerrar-sesion"
@@ -115,23 +201,24 @@ function Navbar() {
                                     >
                                         Cerrar sesión
                                     </button>
-                                </li>
-                            </>
-                        )}
+                                </div>
+                            )}
+                        </li>
                     </ul>
                 </nav>
 
                 {!esAdmin && (
                     <div className="carrito">
-                        <Link
+                        <NavLink
                             to="/carrito"
                             id="carrito-link"
                             aria-label="Ver carrito"
-                            onClick={cerrarMenu}
+                            className={claseEnlace}
+                            onClick={cerrarMenus}
                         >
                             <img src="/imagenes/shopping-cart.svg" alt="Carrito de compras" />
                             <span id="carrito-contador">{cantidadCarrito}</span>
-                        </Link>
+                        </NavLink>
                     </div>
                 )}
 

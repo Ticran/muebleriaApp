@@ -48,8 +48,11 @@
 
     /* ----- Estructura y Efectos ----- */
     --sombra: 0 12px 32px rgba(44, 33, 24, 0.12);
+    --sombra-suave: 0 6px 18px rgba(44, 33, 24, 0.08);
     --radio: 12px;
     --max: 1120px;
+    --transicion: 200ms ease;
+    --foco: 0 0 0 3px rgba(160, 82, 45, 0.18);
 }
 
 /* ================================================================
@@ -103,6 +106,33 @@ ul {
     list-style: none;
 }
 
+/* Estado de foco coherente en toda la app, usando la siena de marca */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+    outline: 2px solid var(--siena);
+    outline-offset: 3px;
+}
+
+::selection {
+    background: var(--lino);
+    color: var(--madera);
+}
+
+/* Las animaciones son discretas y se desactivan si el usuario lo pide */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
 /* Un texto largo nunca debe romper el layout ni generar scroll
    horizontal: se corta la palabra antes que desbordar el contenedor */
 h1,
@@ -146,6 +176,35 @@ p {
     transform: translateY(-2px);
 }
 
+.seccion-kicker {
+    margin-bottom: 0.4rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--siena);
+}
+
+.enlace-catalogo {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding-bottom: 0.2rem;
+    border-bottom: 1px solid var(--siena);
+    color: var(--madera);
+    font-size: 0.95rem;
+    font-weight: 600;
+    transition:
+        color var(--transicion),
+        gap var(--transicion);
+}
+
+.enlace-catalogo:hover,
+.enlace-catalogo:focus-visible {
+    color: var(--siena);
+    gap: 0.8rem;
+}
+
 /* ================================================================
    4. HEADER Y NAVEGACIÓN (NAVBAR) — BASE MOBILE
    Fila compacta: marca | carrito | hamburguesa.
@@ -165,14 +224,14 @@ p {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 0.4rem;
-    padding: 0.6rem 0;
+    gap: 0.75rem;
+    padding: 0.7rem 0;
 }
 
 .marca {
     display: flex;
     align-items: center;
-    gap: 0.4rem;
+    gap: 0.65rem;
     min-width: 0;
 }
 
@@ -221,6 +280,7 @@ p {
 
 .menu.menu-abierto {
     display: block;
+    animation: despliegue 180ms ease both;
 }
 
 .menu ul {
@@ -244,12 +304,20 @@ p {
     font-weight: 500;
     color: var(--tinta);
     border-bottom: 2px solid transparent;
+    transition:
+        color var(--transicion),
+        border-color var(--transicion);
 }
 
 .menu a:hover,
-.menu a:focus-visible {
+.menu a:focus-visible,
+.menu a.activo {
     color: var(--siena);
     border-bottom-color: var(--siena);
+}
+
+.menu a.activo {
+    font-weight: 600;
 }
 
 /* Cerrar sesión: mismo tratamiento que los links del menú */
@@ -336,13 +404,16 @@ p {
     border: 1px solid var(--borde);
     border-radius: 999px;
     background: var(--papel);
+    box-shadow: var(--sombra-suave);
     transition:
-        color 0.2s ease,
-        border-color 0.2s ease;
+        color var(--transicion),
+        border-color var(--transicion),
+        box-shadow var(--transicion);
 }
 
 .carrito a:hover,
-.carrito a:focus-visible {
+.carrito a:focus-visible,
+.carrito a.activo {
     color: var(--siena);
     border-color: var(--siena);
 }
@@ -366,6 +437,113 @@ p {
     border-radius: 999px;
 }
 
+/* --- Mi cuenta: único acceso a autenticación y perfil --- */
+
+.cuenta {
+    position: relative;
+}
+
+.menu .cuenta-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    width: 100%;
+    min-height: 48px;
+    padding: 0.6rem 0.25rem;
+    font-family: "Inter", sans-serif;
+    font-size: 1rem;
+    font-weight: 500;
+    color: var(--tinta);
+    text-align: left;
+    background: transparent;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    cursor: pointer;
+    transition:
+        color var(--transicion),
+        border-color var(--transicion);
+}
+
+.menu .cuenta-toggle:hover,
+.menu .cuenta-toggle:focus-visible,
+.menu .cuenta-toggle[aria-expanded="true"] {
+    color: var(--siena);
+    border-bottom-color: var(--siena);
+}
+
+.cuenta-icono {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+}
+
+.cuenta-flecha {
+    width: 7px;
+    height: 7px;
+    margin-left: 0.1rem;
+    border-right: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    transform: translateY(-2px) rotate(45deg);
+    transition: transform var(--transicion);
+}
+
+.menu .cuenta-toggle[aria-expanded="true"] .cuenta-flecha {
+    transform: translateY(2px) rotate(225deg);
+}
+
+.cuenta-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    margin-top: 0.35rem;
+    padding: 0.4rem;
+    background: var(--papel);
+    border: 1px solid var(--borde);
+    border-radius: 10px;
+    animation: despliegue 180ms ease both;
+}
+
+.cuenta-panel a,
+.cuenta-panel .btn-cerrar-sesion {
+    display: flex;
+    align-items: center;
+    min-height: 0;
+    padding: 0.7rem 0.8rem;
+    font-family: "Inter", sans-serif;
+    font-size: 0.92rem;
+    font-weight: 500;
+    color: var(--tinta);
+    text-align: left;
+    text-decoration: none;
+    background: transparent;
+    border: 0;
+    border-bottom: 0;
+    border-radius: 8px;
+    cursor: pointer;
+    transition:
+        color var(--transicion),
+        background var(--transicion);
+}
+
+.cuenta-panel a:hover,
+.cuenta-panel a:focus-visible,
+.cuenta-panel .btn-cerrar-sesion:hover,
+.cuenta-panel .btn-cerrar-sesion:focus-visible {
+    color: var(--siena);
+    background: var(--lino);
+    border-bottom-color: transparent;
+}
+
+.cuenta-panel .btn-cerrar-sesion {
+    margin-top: 0.3rem;
+    border-top: 1px solid var(--borde);
+    border-radius: 0 0 8px 8px;
+}
+
 /* --- Tablet / Desktop: navbar horizontal original --- */
 
 @media (min-width: 600px) {
@@ -380,8 +558,8 @@ p {
 
 @media (min-width: 768px) {
     .header .contenedor {
-        gap: 1rem;
-        padding: 1rem 0;
+        gap: 2rem;
+        padding: 1.1rem 0;
     }
 
     .marca .logo img {
@@ -403,7 +581,7 @@ p {
         width: auto;
         margin-inline: 0;
         padding: 0;
-        gap: 1.5rem;
+        gap: 2rem;
     }
 
     .menu li + li {
@@ -423,6 +601,38 @@ p {
         font-size: 0.95rem;
     }
 
+    .menu .cuenta-toggle {
+        width: auto;
+        min-height: 0;
+        padding: 0 0 2px;
+        font-size: 0.95rem;
+        white-space: nowrap;
+    }
+
+    .cuenta-panel {
+        position: absolute;
+        top: calc(100% + 0.85rem);
+        right: 0;
+        z-index: 110;
+        width: 220px;
+        margin-top: 0;
+        padding: 0.5rem;
+        box-shadow: var(--sombra);
+    }
+
+    .cuenta-panel::before {
+        content: "";
+        position: absolute;
+        top: -6px;
+        right: 20px;
+        width: 10px;
+        height: 10px;
+        background: var(--papel);
+        border-top: 1px solid var(--borde);
+        border-left: 1px solid var(--borde);
+        transform: rotate(45deg);
+    }
+
     .btn-menu {
         display: none;
     }
@@ -435,8 +645,7 @@ p {
 .hero {
     display: flex;
     align-items: center;
-    min-height: 75vh;
-    padding: 2.5rem 1.25rem;
+    padding: 2.75rem 0 3rem;
     background:
         linear-gradient(
             160deg,
@@ -448,66 +657,136 @@ p {
     color: var(--papel);
 }
 
+.hero-contenedor {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: center;
+    gap: 2.5rem;
+}
+
 .hero-contenido {
-    width: min(100%, 36rem);
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 1.15rem;
+    gap: 1.1rem;
+    min-width: 0;
+    max-width: 36rem;
+}
+
+.hero-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--lino);
+}
+
+.hero-eyebrow::before {
+    content: "";
+    width: 32px;
+    height: 1px;
+    background: var(--oro);
 }
 
 .hero h1 {
     font-family: "Playfair Display", Georgia, serif;
-    font-size: clamp(1.35rem, 6.5vw, 3.2rem);
+    font-size: clamp(1.9rem, 6vw, 3.3rem);
+    font-weight: 700;
+    line-height: 1.12;
     text-transform: uppercase;
-    letter-spacing: 0.1em;
+    letter-spacing: 0.04em;
+    overflow-wrap: anywhere;
 }
 
-.hero p {
-    font-size: clamp(0.95rem, 3.5vw, 1.05rem);
+.hero-texto {
+    font-size: clamp(0.98rem, 3vw, 1.1rem);
     font-weight: 300;
-    max-width: 34ch;
+    line-height: 1.7;
+    max-width: 40ch;
     color: var(--lino);
 }
 
-/* Botones del hero: en fila y con ajuste automático en pantallas chicas */
+/* El hero tiene una única acción principal: Ver catálogo */
 .hero-acciones {
     display: flex;
     flex-wrap: wrap;
     gap: 0.75rem;
+    margin-top: 0.35rem;
 }
 
-/* Variante secundaria sobre el fondo oscuro del hero */
-.hero .btn-acceder {
-    background: transparent;
+.hero-imagen {
+    position: relative;
+    min-width: 0;
+    margin: 0;
+    overflow: hidden;
+    aspect-ratio: 4 / 3;
+    background: var(--madera);
+    border: 1px solid rgba(232, 220, 203, 0.35);
+    border-radius: var(--radio);
+    box-shadow: 0 18px 45px rgba(44, 33, 24, 0.3);
+}
+
+.hero-imagen::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(107, 62, 38, 0.05), rgba(44, 33, 24, 0.45));
+    pointer-events: none;
+}
+
+.hero-imagen img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 35%;
+}
+
+.hero-imagen figcaption {
+    position: absolute;
+    left: 1rem;
+    bottom: 1rem;
+    z-index: 1;
+    font-size: 0.75rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
     color: var(--papel);
-    border: 1px solid var(--papel);
-}
-
-.hero .btn-acceder:hover,
-.hero .btn-acceder:focus-visible {
-    background: var(--papel);
-    color: var(--tinta);
 }
 
 @media (min-width: 600px) {
     .hero {
-        padding-block: 3.5rem;
+        padding-block: 3.5rem 4rem;
+    }
+
+    .hero-imagen {
+        aspect-ratio: 3 / 2;
     }
 }
 
-@media (min-width: 768px) {
+@media (min-width: 900px) {
     .hero {
-        padding-inline: max(1.25rem, calc((100% - var(--max)) / 2));
-        min-height: 78vh;
+        min-height: 76vh;
+        padding-block: 4.5rem;
+    }
+
+    .hero-contenedor {
+        grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+        gap: clamp(2.5rem, 6vw, 5rem);
     }
 
     .hero h1 {
-        font-size: clamp(2rem, 5vw, 3.2rem);
+        font-size: clamp(2.4rem, 3.8vw, 3.5rem);
     }
 
-    .hero p {
-        font-size: 1.05rem;
+    .hero-texto {
+        font-size: 1.1rem;
+    }
+
+    .hero-imagen {
+        aspect-ratio: 3 / 4;
+        max-height: 560px;
     }
 }
 
@@ -515,18 +794,110 @@ p {
    6. SECCIÓN: PRODUCTOS DESTACADOS
 =============================================================== */
 
+.beneficios {
+    padding: 1.75rem 0;
+    background: var(--papel);
+    border-bottom: 1px solid var(--borde);
+}
+
+.beneficios-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem 1rem;
+}
+
+.beneficio {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    min-width: 0;
+}
+
+.beneficio img {
+    width: 44px;
+    height: 44px;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+
+.beneficio h2 {
+    font-family: "Playfair Display", Georgia, serif;
+    font-size: 1rem;
+    color: var(--madera);
+}
+
+.seccion-cabecera {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin-bottom: 2rem;
+}
+
 #productos-destacados {
-    width: min(100% - 2rem, var(--max));
-    margin: 3rem auto 4rem;
+    margin: 3.5rem auto 4.5rem;
+    padding-top: 1rem;
 }
 
 #productos-destacados h2 {
     font-family: "Playfair Display", Georgia, serif;
-    font-size: clamp(1.6rem, 6vw, 2.4rem);
-    margin-bottom: 1.5rem;
+    font-size: clamp(1.7rem, 5vw, 2.4rem);
+    line-height: 1.15;
     color: var(--madera);
     text-transform: uppercase;
-    letter-spacing: 0.1em;
+    letter-spacing: 0.06em;
+}
+
+@media (min-width: 600px) {
+    .seccion-cabecera {
+        flex-direction: row;
+        align-items: flex-end;
+        justify-content: space-between;
+    }
+}
+
+@media (min-width: 768px) {
+    .beneficios-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 2rem;
+        justify-items: center;
+    }
+
+    .beneficio {
+        flex-direction: column;
+        text-align: center;
+        gap: 0.6rem;
+    }
+
+    .beneficio img {
+        width: 56px;
+        height: 56px;
+    }
+}
+
+/* En teléfonos muy angostos se ajustan los textos largos para no
+   generar scroll horizontal. */
+@media (max-width: 380px) {
+    .hero h1 {
+        font-size: clamp(1.5rem, 7vw, 1.9rem);
+    }
+
+    .beneficios-grid {
+        gap: 1rem 0.6rem;
+    }
+
+    .beneficio {
+        gap: 0.55rem;
+    }
+
+    .beneficio img {
+        width: 36px;
+        height: 36px;
+    }
+
+    .beneficio h2 {
+        font-size: 0.9rem;
+        overflow-wrap: anywhere;
+    }
 }
 
 /* ================================================================
@@ -539,14 +910,56 @@ p {
     padding: 2rem 0 4rem;
 }
 
+.catalogo-cabecera {
+    max-width: 44rem;
+    margin-bottom: 2.5rem;
+}
+
 .catalogo h1 {
     font-family: "Playfair Display", Georgia, serif;
-    font-size: clamp(2rem, 8vw, 4rem);
+    font-size: clamp(2rem, 7vw, 3.2rem);
     font-weight: 700;
+    line-height: 1.1;
     color: var(--madera);
-    margin-bottom: 1.5rem;
     text-transform: uppercase;
-    letter-spacing: 0.1em;
+    letter-spacing: 0.06em;
+}
+
+.catalogo-intro {
+    margin-top: 0.75rem;
+    max-width: 50ch;
+    color: var(--tinta-suave);
+}
+
+.catalogo-herramientas {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 2.5rem;
+}
+
+.resultados-contador {
+    padding-bottom: 0.85rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--tinta-suave);
+    white-space: nowrap;
+}
+
+.catalogo-vacio {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+    padding: clamp(2rem, 6vw, 3rem);
+    background: var(--papel);
+    border: 1px dashed var(--borde);
+    border-radius: var(--radio);
+    color: var(--tinta-suave);
 }
 
 /* Buscador en tiempo real */
@@ -555,7 +968,6 @@ p {
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
-    margin-bottom: 2.5rem;
 }
 
 .buscador label {
@@ -614,6 +1026,11 @@ p {
     font-weight: 600;
 }
 
+.contacto-confirmacion {
+    margin-top: 1rem;
+    padding-top: 0;
+}
+
 @media (min-width: 768px) {
     .catalogo {
         padding: 3rem 0 5rem;
@@ -650,73 +1067,98 @@ p {
     display: flex;
     flex-direction: column;
     min-width: 0;
+    height: 100%;
     background: var(--papel);
     border: 1px solid var(--borde);
     border-radius: var(--radio);
     overflow: hidden;
-    box-shadow: var(--sombra);
+    box-shadow: var(--sombra-suave);
     transition:
-        transform 0.25s ease,
-        box-shadow 0.25s ease;
+        transform var(--transicion),
+        box-shadow var(--transicion),
+        border-color var(--transicion);
 }
 
 .product-card:hover {
-    transform: translateY(-6px);
-    box-shadow: 0 18px 40px rgba(44, 33, 24, 0.18);
+    transform: translateY(-5px);
+    border-color: rgba(160, 82, 45, 0.35);
+    box-shadow: var(--sombra);
 }
 
-.product-card img {
-    width: 100%;
-    height: 220px;
-    padding: 1.2rem;
+.product-card-imagen {
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
     background: var(--lino);
-    object-fit: contain;
-    transition: transform 0.3s ease;
+    border-bottom: 1px solid var(--borde);
 }
 
-.product-card:hover img {
-    transform: scale(1.04);
+.product-card-imagen img {
+    width: 100%;
+    height: 100%;
+    padding: 1.1rem;
+    object-fit: contain;
+    transition: transform 300ms ease;
+}
+
+.product-card:hover .product-card-imagen img {
+    transform: scale(1.035);
+}
+
+.product-card-cuerpo {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.35rem;
+    padding: 1.15rem 1.2rem 0;
+}
+
+.product-card-categoria {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--siena);
 }
 
 .product-card h3 {
     font-family: "Playfair Display", Georgia, serif;
-    font-size: clamp(1.25rem, 5vw, 1.5rem);
+    font-size: clamp(1.15rem, 4vw, 1.4rem);
     font-weight: 700;
-    line-height: 1.2;
+    line-height: 1.25;
     color: var(--madera);
-    padding: 1.2rem 1.2rem 0.3rem;
 }
 
 .product-card .precio {
     font-family: "Inter", sans-serif;
-    font-size: 1.15rem;
+    font-size: 1.1rem;
     font-weight: 700;
     color: var(--siena);
-    padding: 0 1.2rem;
+    font-variant-numeric: tabular-nums;
 }
 
 .acciones-card {
     margin-top: auto;
+    padding: 1rem 1.2rem 1.2rem;
 }
 
 .product-card button {
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    width: 100%;
     min-height: 44px;
-    margin: 1rem 1.2rem 1.3rem;
     padding: 0.55rem 1.4rem;
     font-family: "Inter", sans-serif;
     font-size: 0.9rem;
-    font-weight: 500;
+    font-weight: 600;
     color: #fff;
     background: var(--siena);
     border: none;
     border-radius: 999px;
     cursor: pointer;
     transition:
-        background 0.2s ease,
-        transform 0.2s ease;
+        background var(--transicion),
+        transform var(--transicion);
 }
 
 .product-card button:hover {
@@ -724,19 +1166,37 @@ p {
     transform: translateY(-1px);
 }
 
-@media (min-width: 600px) {
-    .product-card img {
-        height: 250px;
-    }
-}
-
 /* ================================================================
    9. DETALLE DEL PRODUCTO — BASE MOBILE (vertical)
 =============================================================== */
 
+.migas {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    padding-top: 1.5rem;
+    font-size: 0.82rem;
+    color: var(--tinta-suave);
+}
+
+.migas a {
+    color: var(--madera);
+    transition: color var(--transicion);
+}
+
+.migas a:hover,
+.migas a:focus-visible {
+    color: var(--siena);
+}
+
+.migas [aria-current="page"] {
+    color: var(--tinta-suave);
+}
+
 .producto-detalle {
     width: min(100% - 2rem, var(--max));
-    margin: 1.5rem auto 3rem;
+    margin: 1rem auto 3rem;
     padding: clamp(1rem, 4vw, 2.5rem);
     display: flex;
     flex-direction: column;
@@ -760,6 +1220,7 @@ p {
     max-height: 420px;
     object-fit: contain;
     background: var(--lino);
+    border: 1px solid var(--borde);
     border-radius: var(--radio);
     padding: clamp(0.75rem, 3vw, 1.5rem);
 }
@@ -783,7 +1244,15 @@ p {
     font-size: clamp(1.6rem, 6vw, 2.8rem);
     color: var(--madera);
     line-height: 1.2;
-    margin-bottom: 1rem;
+    margin-bottom: 0.85rem;
+}
+
+.detalle-descripcion {
+    margin-bottom: 1.35rem;
+    max-width: 55ch;
+    font-size: 1rem;
+    line-height: 1.75;
+    color: var(--tinta-suave);
 }
 
 .detalle-precio {
@@ -795,7 +1264,10 @@ p {
 }
 
 .detalle-stock {
-    font-size: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-size: 0.95rem;
     color: var(--tinta-suave);
     margin-bottom: 1.5rem;
 }
@@ -882,6 +1354,13 @@ p {
     padding: 2rem 0 4rem;
 }
 
+.contacto .contenedor {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+
 .contacto h1 {
     font-family: "Playfair Display", Georgia, serif;
     font-size: clamp(2rem, 8vw, 4rem);
@@ -892,7 +1371,7 @@ p {
 }
 
 .contacto p {
-    margin-bottom: 1.5rem;
+    margin: 0 auto 1.5rem;
     color: var(--tinta-suave);
     max-width: 60ch;
 }
@@ -900,6 +1379,8 @@ p {
 #form-contacto {
     width: 100%;
     max-width: 600px;
+    margin-inline: auto;
+    text-align: left;
     background: var(--papel);
     padding: clamp(1.25rem, 5vw, 2rem);
     border: 1px solid var(--borde);
@@ -982,17 +1463,42 @@ p {
     margin-top: auto;
     background: var(--tinta);
     color: var(--lino);
-    padding: 3rem 0 1.5rem;
+    padding: 3.5rem 0 1.5rem;
 }
 
 .footer-grid {
-    display: flex;
-    flex-direction: column;
-    gap: 2rem;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.25rem;
 }
 
 .footer-grid > div {
     min-width: 0;
+}
+
+.footer-marca {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+}
+
+.footer-logo {
+    display: block;
+    flex-shrink: 0;
+    padding: 0.5rem;
+    background: var(--papel);
+    border-radius: 12px;
+}
+
+.footer-logo img {
+    width: 44px;
+    height: 44px;
+}
+
+.footer-kicker {
+    font-family: "Playfair Display", Georgia, serif;
+    font-size: 1.1rem;
+    color: var(--crema);
 }
 
 .footer h3 {
@@ -1010,31 +1516,75 @@ p {
     overflow-wrap: anywhere;
 }
 
-.footer a:hover {
+.footer a {
+    transition: color var(--transicion);
+}
+
+.footer a:hover,
+.footer a:focus-visible {
     color: var(--oro);
+}
+
+.footer-lista {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+}
+
+.footer-contacto p {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    margin-bottom: 0.85rem;
+}
+
+.footer-contacto p > span:first-child {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--oro);
+}
+
+.footer-contacto a {
+    width: fit-content;
+}
+
+.footer-dato {
+    display: block;
+    font-size: 0.8rem;
+    color: var(--lino);
+    opacity: 0.75;
 }
 
 .copyright {
     width: min(100% - 2rem, var(--max));
-    margin: 2rem auto 0;
+    margin: 2.5rem auto 0;
     padding-top: 1.1rem;
     border-top: 1px solid rgba(232, 220, 203, 0.2);
     font-size: 0.75rem;
     font-weight: 300;
     letter-spacing: 0.02em;
     text-align: center;
-    color: #b8a894;
+    color: var(--lino);
+    opacity: 0.75;
+}
+
+@media (min-width: 600px) {
+    .footer-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
 }
 
 @media (min-width: 768px) {
     .footer-grid {
-        flex-direction: row;
-        flex-wrap: wrap;
-        justify-content: space-between;
+        grid-template-columns: 1.4fr 0.7fr 1.15fr 0.85fr;
+        gap: 2.5rem;
     }
 
-    .footer-grid > div {
-        flex: 1 1 200px;
+    .footer-marca {
+        flex-direction: column;
+        gap: 0.9rem;
     }
 }
 
@@ -1331,6 +1881,25 @@ p {
 .login-form .campo input:disabled {
     opacity: 0.7;
     cursor: not-allowed;
+}
+
+.login-enlace {
+    margin-top: 1rem;
+    font-size: 0.9rem;
+    text-align: center;
+    color: var(--tinta-suave);
+}
+
+.login-enlace a {
+    color: var(--siena);
+    font-weight: 600;
+    border-bottom: 1px solid var(--siena);
+    transition: color var(--transicion);
+}
+
+.login-enlace a:hover,
+.login-enlace a:focus-visible {
+    color: var(--siena-oscura);
 }
 
 .login-input-con-icono {
@@ -2154,4 +2723,75 @@ body:has(.login) .footer {
 /* --- Mis pedidos --- */
 .mis-pedidos-vacio {
     margin-bottom: 1.5rem;
+}
+
+/* ================================================================
+    15. ANIMACIONES DISCRETAS DE ENTRADA
+=============================================================== */
+
+@keyframes despliegue {
+    from {
+        opacity: 0;
+        transform: translateY(-6px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes aparecer {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.hero-contenido,
+.hero-imagen,
+.beneficio,
+.product-card {
+    animation: aparecer 420ms ease backwards;
+}
+
+.hero-imagen {
+    animation-delay: 80ms;
+}
+
+.beneficio:nth-child(2) {
+    animation-delay: 60ms;
+}
+
+.beneficio:nth-child(3) {
+    animation-delay: 120ms;
+}
+
+.beneficio:nth-child(4) {
+    animation-delay: 180ms;
+}
+
+.product-card:nth-child(2) {
+    animation-delay: 50ms;
+}
+
+.product-card:nth-child(3) {
+    animation-delay: 100ms;
+}
+
+.product-card:nth-child(4) {
+    animation-delay: 150ms;
+}
+
+.product-card:nth-child(5) {
+    animation-delay: 200ms;
+}
+
+.product-card:nth-child(6) {
+    animation-delay: 250ms;
 }
