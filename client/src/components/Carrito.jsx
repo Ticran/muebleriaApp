@@ -1,4 +1,14 @@
 import { useCart } from "../context/useCart";
+
+function resolverImagen(producto) {
+    const ruta = producto.imagenUrl ?? producto.imagen ?? "";
+    if (!ruta) return "/imagenes/logo.svg";
+    if (ruta.startsWith("http://") || ruta.startsWith("https://") || ruta.startsWith("/")) {
+        return ruta;
+    }
+    return `/${ruta}`;
+}
+
 function Carrito() {
     const { carrito, eliminarDelCarrito, comprarProducto } = useCart();
     // Calculamos el total de la compra
@@ -29,7 +39,7 @@ function Carrito() {
                 <div className="carrito-productos">
                     {carrito.map((producto) => (
                         <article className="carrito-producto" key={producto._id}>
-                            <img src={`/${producto.imagenUrl}`} alt={producto.nombre} />
+                            <img src={resolverImagen(producto)} alt={producto.nombre} loading="lazy" />
 
                             <div className="carrito-producto-info">
                                 <h2>{producto.nombre}</h2>
