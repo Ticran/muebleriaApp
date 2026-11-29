@@ -15,6 +15,7 @@ import ProtectedRoute from "./routes/ProtectedRoute";
 import Perfil from "./components/Perfil";
 import MisPedidos from "./components/MisPedidos";
 import AdminPanel from "./components/AdminPanel";
+import AdminPedidos from "./components/AdminPedidos";
 import { useAuth } from "./context/AuthContext.js";
 
 const API_URL = (import.meta.env.VITE_API_URL || "http://localhost:3000").replace(/\/$/, "");
@@ -236,6 +237,14 @@ function App() {
                                     error={error}
                                     onEliminar={eliminarProducto}
                                 />
+                            </ProtectedRoute>
+                        }
+                    />
+                    <Route
+                        path="/admin/pedidos"
+                        element={
+                            <ProtectedRoute soloAdmin>
+                                <AdminPedidos />
                             </ProtectedRoute>
                         }
                     />

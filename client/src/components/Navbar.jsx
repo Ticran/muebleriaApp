@@ -105,11 +105,26 @@ function Navbar() {
                         </li>
 
                         {esAdmin && (
-                            <li>
-                                <NavLink to="/admin" className={claseEnlace} onClick={cerrarMenus}>
-                                    Panel
-                                </NavLink>
-                            </li>
+                            <>
+                                <li>
+                                    <NavLink
+                                        to="/admin"
+                                        className={claseEnlace}
+                                        onClick={cerrarMenus}
+                                    >
+                                        Panel
+                                    </NavLink>
+                                </li>
+                                <li>
+                                    <NavLink
+                                        to="/admin/pedidos"
+                                        className={claseEnlace}
+                                        onClick={cerrarMenus}
+                                    >
+                                        Pedidos
+                                    </NavLink>
+                                </li>
+                            </>
                         )}
 
                         {!esAdmin && (

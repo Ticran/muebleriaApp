@@ -2411,6 +2411,68 @@ body:has(.login) .footer {
     color: #a61c1c;
 }
 
+.admin-hero-acciones {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+}
+
+.admin-cliente-email {
+    display: block;
+    margin-top: 0.15rem;
+    font-size: 0.78rem;
+    color: var(--tinta-suave);
+}
+
+.admin-badge-estado {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.25rem 0.75rem;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    white-space: nowrap;
+    text-transform: capitalize;
+}
+
+.admin-badge-estado.estado-pendiente {
+    background: rgba(212, 164, 55, 0.24);
+    color: #7c5800;
+}
+
+.admin-badge-estado.estado-confirmado {
+    background: rgba(135, 169, 107, 0.22);
+    color: #2f5219;
+}
+
+.admin-badge-estado.estado-entregado {
+    background: rgba(59, 130, 246, 0.16);
+    color: #1d4f91;
+}
+
+.admin-badge-estado.estado-cancelado {
+    background: rgba(211, 47, 47, 0.14);
+    color: #a61c1c;
+}
+
+.admin-detalle-fila td {
+    background: var(--crema);
+}
+
+.admin-detalle-contenido {
+    padding: 0.85rem 1rem;
+    font-size: 0.86rem;
+}
+
+.admin-detalle-contenido p {
+    margin: 0.25rem 0;
+}
+
+.admin-detalle-productos {
+    margin: 0.6rem 0 0.6rem 1.2rem;
+}
+
 .admin-acciones {
     display: flex;
     align-items: center;
@@ -2564,6 +2626,7 @@ body:has(.login) .footer {
     display: flex;
     flex-wrap: wrap;
     gap: 0.75rem;
+    padding-top: inherit;
 }
 
 .perfil-acciones .btn,
