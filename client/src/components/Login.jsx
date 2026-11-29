@@ -33,7 +33,8 @@ function Login() {
             await iniciarSesion(formulario.email.trim(), formulario.password);
 
             const origen = location.state?.from;
-            const destino = origen
+            const volverAlCarrito = origen?.pathname === "/carrito";
+            const destino = volverAlCarrito
                 ? `${origen.pathname}${origen.search ?? ""}${origen.hash ?? ""}`
                 : "/";
 

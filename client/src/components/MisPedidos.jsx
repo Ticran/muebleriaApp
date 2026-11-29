@@ -5,11 +5,22 @@ import { obtenerMisPedidos } from "../services/pedidos.js";
 
 function formatearFecha(fecha) {
     if (!fecha) return "-";
-    return new Date(fecha).toLocaleString("es-AR");
+    return new Date(fecha).toLocaleString("es-AR", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit"
+    });
 }
 
 function formatearMonto(monto) {
-    return `$${Number(monto).toLocaleString("es-AR")}`;
+    return `$${Number(monto || 0).toLocaleString("es-AR")}`;
+}
+
+function formatearIdCorto(id) {
+    const texto = String(id || "");
+    return texto.length > 4 ? `#${texto.slice(-4).toUpperCase()}` : `#${texto}`;
 }
 
 function MisPedidos() {
@@ -50,11 +61,16 @@ function MisPedidos() {
 
     return (
         <section className="perfil-pagina contenedor" aria-labelledby="mis-pedidos-titulo">
-            <div className="perfil-card">
+            <div className="perfil-card perfil-card-amplia">
                 <p className="admin-kicker">Mi cuenta</p>
 
                 <div className="perfil-cabecera">
                     <h1 id="mis-pedidos-titulo">Mis pedidos</h1>
+                    {!cargando && !error && pedidos.length > 0 && (
+                        <span className="mis-pedidos-contador">
+                            {pedidos.length} {pedidos.length === 1 ? "compra" : "compras"}
+                        </span>
+                    )}
                 </div>
 
                 {cargando && (
@@ -79,26 +95,57 @@ function MisPedidos() {
                 {!cargando && !error && pedidos.length > 0 && (
                     <div className="mis-pedidos-lista">
                         {pedidos.map((pedido) => (
-                            <article className="carrito-producto" key={pedido._id}>
-                                <div className="carrito-producto-info">
-                                    <h2>Pedido {pedido._id}</h2>
+                            <article className="pedido-card" key={pedido._id}>
+                                <header className="pedido-card-cabecera">
+                                    <div>
+                                        <h2 className="pedido-card-titulo" title={pedido._id}>
+                                            Pedido {formatearIdCorto(pedido._id)}
+                                        </h2>
+                                        <p className="pedido-card-fecha">
+                                            {formatearFecha(pedido.createdAt)}
+                                        </p>
+                                    </div>
 
-                                    <p>Fecha: {formatearFecha(pedido.createdAt)}</p>
-                                    <p>Estado: {pedido.estado}</p>
+                                    <span
+                                        className={`admin-badge-estado estado-${pedido.estado || "pendiente"}`}
+                                    >
+                                        {pedido.estado || "pendiente"}
+                                    </span>
+                                </header>
 
-                                    <ul>
-                                        {pedido.productos.map((item, indice) => (
-                                            <li key={`${item.producto}-${indice}`}>
-                                                {item.nombre} — Cantidad: {item.cantidad} — Precio
-                                                unitario: {formatearMonto(item.precioUnitario)}
+                                <ul className="pedido-card-items">
+                                    {pedido.productos.map((item, indice) => {
+                                        const subtotal =
+                                            Number(item.cantidad || 0) *
+                                            Number(item.precioUnitario || 0);
+
+                                        return (
+                                            <li
+                                                className="pedido-card-item"
+                                                key={`${item.producto}-${indice}`}
+                                            >
+                                                <div className="pedido-item-detalle">
+                                                    <strong>{item.nombre}</strong>
+                                                    <span>
+                                                        {item.cantidad}{" "}
+                                                        {item.cantidad === 1
+                                                            ? "unidad"
+                                                            : "unidades"}{" "}
+                                                        × {formatearMonto(item.precioUnitario)}
+                                                    </span>
+                                                </div>
+                                                <span className="pedido-item-subtotal">
+                                                    {formatearMonto(subtotal)}
+                                                </span>
                                             </li>
-                                        ))}
-                                    </ul>
+                                        );
+                                    })}
+                                </ul>
 
-                                    <p className="carrito-total">
-                                        Total: {formatearMonto(pedido.total)}
-                                    </p>
-                                </div>
+                                <footer className="pedido-card-pie">
+                                    <span>Total del pedido</span>
+                                    <strong>{formatearMonto(pedido.total)}</strong>
+                                </footer>
                             </article>
                         ))}
                     </div>
