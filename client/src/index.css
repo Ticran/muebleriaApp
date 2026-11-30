@@ -1391,6 +1391,8 @@ p {
 #form-producto {
     width: 100%;
     max-width: 600px;
+    margin-inline: auto;
+    text-align: left;
     background: var(--papel);
     padding: clamp(1.25rem, 5vw, 2rem);
     border: 1px solid var(--borde);
